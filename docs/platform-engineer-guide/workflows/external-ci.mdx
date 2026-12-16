@@ -260,6 +260,7 @@ A few notes:
 - `riti login --client-credentials` reads `RITI_CLIENT_ID` and `RITI_CLIENT_SECRET` from the environment and discovers the token endpoint from the API server, so no IDP URL is needed. See [CLI Configuration](../cli-configuration.mdx) for details.
 - Instead of downloading the binary in the stage, you can bake it into your agent image or use `cr.openriti.dev/openriti-platform/openriti-cli` as the agent.
 - `riti apply` replaces the entire workload spec, so keep endpoints and other settings in the `workload.yaml` descriptor (see [Workload Generation](./workload-generation.md)) — an update from a minimal descriptor would remove them.
+- To avoid writing an intermediate `workload-cr.yaml` file, pipe `riti workload create` directly into `riti apply -f -` (omit `-o workload-cr.yaml`). For pull-request validation checks, add `--dry-run` (`./riti apply -f - --dry-run`) to verify the manifest against the control plane without mutating state.
 
 The same sequence works from any CI system: export the two environment variables, run `riti login --client-credentials`, and apply the generated Workload CR.
 
