@@ -1,0 +1,203 @@
+---
+title: CLI Installation
+description: Install the OpenRiti CLI (riti) on macOS, Linux, and Windows
+---
+
+import CodeBlock from "@theme/CodeBlock";
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+import { versions, defaultCredentials } from "../_constants.mdx";
+
+# CLI Installation
+
+The OpenRiti CLI (`riti`) is the command-line interface for managing OpenRiti resources, projects, and deployments.
+
+## Installation
+
+{versions.dockerTag === 'latest-dev' ? (
+
+<>
+Download and install the latest development build from GitHub:
+
+<Tabs groupId="operating-systems">
+<TabItem value="macos-arm" label="macOS (Apple Silicon)" default>
+
+<CodeBlock language="bash">
+  {`curl -L https://nightly.link/openriti-platform/openriti/workflows/build-and-test/main/riti.zip -o riti.zip && \\
+unzip riti.zip && \\
+sudo mv darwin/arm64/riti /usr/local/bin/ && \\
+rm -rf riti.zip darwin linux`}
+</CodeBlock>
+
+</TabItem>
+<TabItem value="macos-intel" label="macOS (Intel)">
+
+<CodeBlock language="bash">
+  {`curl -L https://nightly.link/openriti-platform/openriti/workflows/build-and-test/main/riti.zip -o riti.zip && \\
+unzip riti.zip && \\
+sudo mv darwin/amd64/riti /usr/local/bin/ && \\
+rm -rf riti.zip darwin linux`}
+</CodeBlock>
+
+</TabItem>
+<TabItem value="linux-amd" label="Linux (x64)">
+
+<CodeBlock language="bash">
+  {`curl -L https://nightly.link/openriti-platform/openriti/workflows/build-and-test/main/riti.zip -o riti.zip && \\
+unzip riti.zip && \\
+sudo mv linux/amd64/riti /usr/local/bin/ && \\
+rm -rf riti.zip darwin linux`}
+</CodeBlock>
+
+</TabItem>
+<TabItem value="linux-arm" label="Linux (ARM)">
+
+<CodeBlock language="bash">
+  {`curl -L https://nightly.link/openriti-platform/openriti/workflows/build-and-test/main/riti.zip -o riti.zip && \\
+unzip riti.zip && \\
+sudo mv linux/arm64/riti /usr/local/bin/ && \\
+rm -rf riti.zip darwin linux`}
+</CodeBlock>
+
+</TabItem>
+</Tabs>
+</>
+) : (
+<>
+Download and install the binary for your platform:
+
+<Tabs groupId="operating-systems">
+<TabItem value="macos-arm" label="macOS (Apple Silicon)" default>
+
+<CodeBlock language="bash">
+  {`curl -L https://github.com/openriti-platform/openriti/releases/download/${versions.dockerTag}/riti_${versions.dockerTag}_darwin_arm64.tar.gz | tar -xz && \\
+sudo mv riti /usr/local/bin/`}
+</CodeBlock>
+
+</TabItem>
+<TabItem value="macos-intel" label="macOS (Intel)">
+
+<CodeBlock language="bash">
+  {`curl -L https://github.com/openriti-platform/openriti/releases/download/${versions.dockerTag}/riti_${versions.dockerTag}_darwin_amd64.tar.gz | tar -xz && \\
+sudo mv riti /usr/local/bin/`}
+</CodeBlock>
+
+</TabItem>
+<TabItem value="linux-amd" label="Linux (x64)">
+
+<CodeBlock language="bash">
+  {`curl -L https://github.com/openriti-platform/openriti/releases/download/${versions.dockerTag}/riti_${versions.dockerTag}_linux_amd64.tar.gz | tar -xz && \\
+sudo mv riti /usr/local/bin/`}
+</CodeBlock>
+
+</TabItem>
+<TabItem value="linux-arm" label="Linux (ARM)">
+
+<CodeBlock language="bash">
+  {`curl -L https://github.com/openriti-platform/openriti/releases/download/${versions.dockerTag}/riti_${versions.dockerTag}_linux_arm64.tar.gz | tar -xz && \\
+sudo mv riti /usr/local/bin/`}
+</CodeBlock>
+
+</TabItem>
+</Tabs>
+</>
+)}
+
+### Verify Installation
+
+<CodeBlock language="bash">{`riti version`}</CodeBlock>
+
+## Login
+
+After installing the CLI, configure the OpenRiti control plane URL and authenticate to start managing resources.
+
+### Configure Control Plane
+
+Set the OpenRiti API server endpoint:
+
+<CodeBlock language="bash">
+  {`riti config controlplane update default --url https://api.<your-domain>`}
+</CodeBlock>
+
+For example, if you followed the [On Your Environment](../getting-started/try-it-out/on-your-environment.mdx) guide using `nip.io` domains, the URL uses the `CP_BASE_DOMAIN` variable exported in [Step 3](../getting-started/try-it-out/on-your-environment.mdx#step-3-setup-control-plane):
+
+```bash
+riti config controlplane update default --url https://api.${CP_BASE_DOMAIN}
+```
+
+For local k3d setups, the URL is `http://api.openriti.localhost:8080`. Add the following entries to your `/etc/hosts` file:
+
+```
+127.0.0.1       api.openriti.localhost
+127.0.0.1       thunder.openriti.localhost
+127.0.0.1       observer.openriti.localhost
+```
+
+### Self-Signed TLS Certificates
+
+If your OpenRiti setup uses self-signed certificates (the default for the [On Your Environment](../getting-started/try-it-out/on-your-environment.mdx) guide), the CLI will fail with certificate verification errors like `x509: certificate is not trusted`. You need to trust the CA certificate on your machine.
+
+Extract the CA certificate from your cluster:
+
+```bash
+kubectl get secret openriti-ca-secret -n cert-manager \
+  -o jsonpath='{.data.ca\.crt}' | base64 -d > openriti-ca.crt
+```
+
+<Tabs groupId="operating-systems">
+<TabItem value="macos" label="macOS" default>
+
+```bash
+sudo security add-trusted-cert -d -r trustRoot \
+  -k /Library/Keychains/System.keychain openriti-ca.crt
+```
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+```bash
+sudo cp openriti-ca.crt /usr/local/share/ca-certificates/
+sudo update-ca-certificates
+```
+
+</TabItem>
+<TabItem value="windows" label="Windows">
+
+```powershell
+# Run as Administrator
+Import-Certificate -FilePath .\openriti-ca.crt -CertStoreLocation Cert:\LocalMachine\Root
+```
+
+</TabItem>
+</Tabs>
+
+### Authenticate
+
+Login to OpenRiti using the web browser:
+
+<CodeBlock language="bash">{`riti login`}</CodeBlock>
+
+This opens a browser window for authentication. Use the default credentials:
+
+| Username                                   | Password                                   |
+| ------------------------------------------ | ------------------------------------------ |
+| <code>{defaultCredentials.username}</code> | <code>{defaultCredentials.password}</code> |
+
+### Verify
+
+After login, confirm you can reach the API and list resources:
+
+```bash
+# List namespaces
+riti namespace list
+
+# List projects
+riti project list -n default
+
+# List components in the default project
+riti component list -n default
+```
+
+## See Also
+
+- **CLI Reference:** [CLI Reference](../reference/cli-reference.md)

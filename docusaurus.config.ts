@@ -228,6 +228,11 @@ const config: Config = {
             current: {
               noIndex: true,
             },
+            'v1.4.0-m.4': {
+              label: 'v1.4.0-m.4 (pre-release)',
+              banner: 'unreleased',
+              noIndex: true,
+            },
             'v1.4.0-m.3': {
               label: 'v1.4.0-m.3 (pre-release)',
               banner: 'unreleased',

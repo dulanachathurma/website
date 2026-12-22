@@ -9,6 +9,7 @@ description: Release history for OpenRiti
 
 | Version     | Date       | Changelog                                                                                       |
 | ----------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| v1.4.0-m.4  | 2026-12-22 | [Changelog](https://github.com/openriti-platform/openriti/compare/v1.3.5...v1.4.0-m.4)          |
 | v1.4.0-m.3  | 2026-11-24 | [Changelog](https://github.com/openriti-platform/openriti/compare/v1.3.3...v1.4.0-m.3)          |
 | v1.3.5      | 2026-12-14 | [Changelog](https://github.com/openriti-platform/openriti/blob/release-v1.3/CHANGELOG.md#v135)  |
 | v1.3.4      | 2026-12-02 | [Changelog](https://github.com/openriti-platform/openriti/blob/release-v1.3/CHANGELOG.md#v134)  |

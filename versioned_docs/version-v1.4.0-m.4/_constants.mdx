@@ -1,0 +1,20 @@
+[//] # (This file stores the constants used across the documentation.)
+
+export const versions = {
+  dockerTag: "v1.4.0-m.4",
+  githubRef: "release-v1.4.0-m.4", // Used for the GitHub Raw URL references. Example: main, latest, v0.1.0
+  helmChart: "1.4.0-m.4",
+  helmSource: "oci://cr.openriti.dev/openriti-platform/helm-charts",
+  // Observability community modules. Versioned docs use the versions pinned on
+  // the matching openriti release branch.
+  logsOpensearchModule: "0.10.0",
+  tracingOpensearchModule: "0.11.0",
+  metricsPrometheusModule: "0.10.0",
+  eventsOtelCollectorModule: "0.4.0",
+  finOpsOpenCostModule: "0.4.0",
+};
+
+export const defaultCredentials = {
+  username: "admin@openriti.dev",
+  password: "Admin@123",
+};
