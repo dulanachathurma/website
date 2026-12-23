@@ -564,7 +564,7 @@ riti apply -f <file|dir|-> [flags]
 **Flags:**
 
 - `-f, --file` - Path to a YAML/JSON file, a directory containing resource definitions, or `-` to read from `stdin`
-- `--dry-run` - Validate manifests and preview the resources that would be created or updated without modifying cluster state
+- `--dry-run` - Preview the resources that would be created or updated without modifying cluster state (performs basic metadata and existence checks only; does not submit the spec for full server-side validation)
 
 **Examples:**
 
@@ -581,10 +581,10 @@ riti apply -f .
 # Stream a manifest from standard input
 cat namespace.yaml | riti apply -f -
 
-# Validate and preview changes without mutating cluster state
+# Preview changes without mutating cluster state (basic metadata and existence checks only)
 riti apply -f my-component.yaml --dry-run
 
-# Pipe generated manifests directly into dry-run validation (useful in CI/CD)
+# Pipe generated manifests into a dry-run preview (useful in CI/CD)
 riti workload create --descriptor workload.yaml \
   -n acme-corp -p online-store -c product-catalog \
   --image ghcr.io/acme/product-catalog:v1.2.0 \
@@ -592,6 +592,8 @@ riti workload create --descriptor workload.yaml \
 ```
 
 :::note
+
+- **`--dry-run` scope:** Performs an operation preview with basic metadata and existence checks without mutating cluster state. It does not submit the spec for full server-side validation against the control plane, so a passing dry run does not guarantee the manifest will be accepted on apply.
 
 - **Create-only resources:** If a resource already exists and does not support updates (for example, `WorkflowRun`), `riti apply` emits a warning (`<kind>/<name>: resource already exists and cannot be updated (create-only resource)`) and skips updating it. This warning is also reported in `--dry-run` mode.
 - **Empty `stdin`:** Passing `-f -` with empty standard input fails with `standard input is empty`.
